@@ -17,14 +17,15 @@ const scenes = [
     fixText: "The drivers stagger their positions and clear the left lanes so approaching traffic can pass."
   },
   {
-    title: "The Zipper Merge Meltdown", tab: "Zipper Merge", road: "closure", answer: "A",
-    description: "An accident has closed the right lane. In slow traffic, one driver blocks both lanes before the merge.",
-    summary: "Yellow car A straddles the lanes before the merge point. Teal car B and orange car C remain in their own lanes.",
-    drivers: [driver("A", "amber", "Yellow car"), driver("B", "teal", "Teal car"), driver("C", "orange", "Orange car")],
-    correct: "Bingo. The self-appointed lane sheriff.",
-    hint: "That driver is using their lane. Look for the car blocking both.",
-    lesson: "In slow traffic, use both lanes up to the closure, then let one car from each lane go through in turn.",
-    fixText: "Both lanes move to the merge point, then drivers alternate, one car from each lane at a time."
+    title: "The Zipper Merge Meltdown", tab: "Zipper Merge", road: "closure", answer: "B",
+    description: "The right lane is closing. Car A needs to merge, but one driver is glued to the car ahead and won't make room.",
+    summary: "An accident closes the right lane. Yellow car A is at the merge point, with orange car C and blue car E behind. In the continuing left lane, teal car B follows the lead car closely, with cream car D behind B, leaving no room for A.",
+    drivers: [driver("A", "amber", "Yellow car"), driver("B", "teal", "Teal car"), driver("C", "orange", "Orange car"), driver("D", "cream", "Cream car"), driver("E", "blue", "Blue car")],
+    correct: "That’s B. Leave a little room!",
+    hint: "Look for the driver in the continuing lane following too closely to leave a gap for A.",
+    lesson: "At a slow lane closure, drivers in the continuing lane should leave a safe gap so cars can alternate, one from each lane.",
+    fixText: "B leaves a gap behind the lead car. A merges into it, then B follows, one car from each lane in turn."
+
   }
 ];
 
@@ -437,16 +438,25 @@ function trafficPositions(time) {
 
   if (index === 1) {
     if (!fixing) return {
-      drivers: [ride(.47 + wobble, .5, -.15), ride(.25 + drift, 0), ride(.15 + drift, 1)],
-      extras: [ride(.89 + wobble, 0)]
+      drivers: [
+        ride(.58 + wobble, 1),
+        ride(.54 + wobble, 0),
+        ride(.39 + wobble, 1),
+        ride(.38 + wobble, 0),
+        ride(.20 + wobble, 1)
+      ],
+      extras: [ride(.68 + wobble, 0)]
     };
+    const movement = ease(time, 0, demoLength);
     return {
       drivers: [
-        ride(.47 + progress * .56, 0),
-        ride(.28 + progress * .47, 0),
-        turn(.36 + progress * .55, 1, 0, 3.6, 5.6)
+        turn(.58 + movement * .30, 1, 0, 2.4, 5.6),
+        ride(.54 + movement * .19, 0),
+        ride(.39 + movement * .17, 1),
+        ride(.38 + movement * .19, 0),
+        ride(.20 + movement * .17, 1)
       ],
-      extras: [ride(.89 + progress * .23, 0)]
+      extras: [ride(.68 + movement * .35, 0)]
     };
   }
 
