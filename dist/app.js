@@ -12,13 +12,6 @@ const scenes = [
     summary: "Cars A, B, C, and D are side by side and moving at the same speed. Two cars behind are trying to get past.",
     drivers: [driver("A", "amber", "Yellow car"), driver("B", "teal", "Teal car"), driver("C", "cream", "Cream car"), driver("D", "orange", "Orange car")],
     correct: "Yep, it’s a group project.",
-    verdicts: {
-      group: ["an Autobahn Master", "You spotted the whole rolling wall. The passing lane salutes you."],
-      A: ["a One-Car Detective", "You found one culprit. The other two are getting away at exactly the same speed."],
-      B: ["a Part-Time Traffic Cop", "One ticket won't clear this rolling convention of lane campers."],
-      C: ["a Lane-Line Squinter", "You caught one. Now zoom out before the roadblock files for permanent residency."],
-      D: ["a GPS in a Tunnel", "You blamed the car keeping right. Recalculating your entire personality."]
-    },
     hint: "That driver is part of the roadblock. Who else is pacing the car on the far right?",
     lesson: "Leave room to pass. When you’re done passing, move right when there’s a safe gap.",
     fixText: "The drivers stagger their positions and clear the left lanes so approaching traffic can pass."
@@ -29,13 +22,6 @@ const scenes = [
     summary: "An accident closes the right lane. Yellow car A is at the merge point, with orange car C and blue car E behind. In the continuing left lane, teal car B follows the lead car closely, with cream car D behind B, leaving no room for A.",
     drivers: [driver("A", "amber", "Yellow car"), driver("B", "teal", "Teal car"), driver("C", "orange", "Orange car"), driver("D", "cream", "Cream car"), driver("E", "blue", "Blue car")],
     correct: "That’s B. Leave a little room!",
-    verdicts: {
-      B: ["an Autobahn Master", "You make room for the zipper. Somewhere, a traffic engineer just shed a proud tear."],
-      A: ["a Merge-Point Menace", "You blamed the car trying to merge. That gap isn't going to create itself."],
-      C: ["a Queue Conspiracy Theorist", "That car is waiting its turn. The real villain is guarding the gap."],
-      D: ["a Bumper-to-Bumper Bystander", "Close, but the driver ahead is the one slamming the door on A."],
-      E: ["a Rear-View Guessing Champion", "Impressive range, but the trouble is up at the merge point."]
-    },
     hint: "Look for the driver in the continuing lane following too closely to leave a gap for A.",
     lesson: "At a slow lane closure, drivers in the continuing lane should leave a safe gap so cars can alternate, one from each lane.",
     fixText: "B leaves a gap behind the lead car. A merges into it, then B follows, one car from each lane in turn."
@@ -73,6 +59,52 @@ el("copy").addEventListener("click", async () => {
   }
 });
 
+const answers = Array(scenes.length).fill(null);
+let selectedVerdict = null;
+
+function updateFinalVerdict() {
+  if (answers.some(answer => answer === null)) return;
+  const score = answers.filter(Boolean).length;
+  const verdicts = [
+    { title: "a GPS in a Tunnel", joke: "Recalculating your entire personality. The passing lane has filed a missing person report." },
+    { title: "a Part-Time Traffic Cop", joke: "You spotted some chaos, but the highway still has a few notes for you." },
+    { title: "an Autobahn Master", joke: "You spotted every road menace. Somewhere, a traffic engineer just shed a proud tear." }
+  ];
+  selectedVerdict = verdicts[score];
+  el("verdict-title").textContent = `You are ${selectedVerdict.title}.`;
+  el("verdict-joke").textContent = selectedVerdict.joke;
+  el("verdict-score").textContent = `${score} of ${scenes.length} scenarios correct.`;
+  el("final-result").hidden = false;
+  el("share-status").textContent = "";
+}
+
+el("share-result").addEventListener("click", async () => {
+  if (!selectedVerdict) return;
+  const url = new URL(location.href);
+  url.hash = "quiz";
+  const text = `I am ${selectedVerdict.title}. ${selectedVerdict.joke} Find out what kind of driver you are:`;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Move Over, Please.", text, url: url.href });
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+  }
+  const message = `${text} ${url.href}`;
+  try {
+    await navigator.clipboard.writeText(message);
+    el("share-status").textContent = "Verdict and link copied.";
+  } catch {
+    const input = document.createElement("textarea");
+    input.className = "share-fallback";
+    input.readOnly = true;
+    input.value = message;
+    el("share-status").replaceChildren(document.createTextNode("Copy your verdict: "), input);
+    input.select();
+  }
+});
+
 function createGame(root, index) {
 const el = id => root.querySelector(`[data-id="${id}"]`);
 const canvas = el("traffic");
@@ -96,7 +128,6 @@ let carWidth;
 let pinButtons = [];
 let choiceButtons = [];
 let lastFrame;
-let selectedVerdict = null;
 
 function showScene() {
   elapsed = 0;
@@ -168,23 +199,14 @@ function choose(letter) {
     pin.classList.toggle("active", (letter === "group" && i < 3) || letter === scene.drivers[i].letter);
   });
   const heading = document.createElement("strong");
-  const [title, joke] = scene.verdicts[letter];
-  selectedVerdict = { title, joke };
-  heading.className = "verdict-title";
-  heading.textContent = `You are ${title}.`;
-  const verdictJoke = document.createElement("span");
-  verdictJoke.className = "verdict-joke";
-  verdictJoke.textContent = joke;
-  const explanation = document.createElement("span");
-  explanation.className = "verdict-explanation";
+  heading.textContent = correct ? scene.correct : "Look again.";
   const hint = index === 0 && letter === "D"
     ? "The orange car is already keeping right. Look at the three cars alongside it."
     : scene.hint;
-  explanation.textContent = correct ? `${scene.correct} ${scene.lesson}` : hint;
-  el("response").replaceChildren(heading, verdictJoke, explanation);
-  el("share-result").hidden = false;
-  el("share-status").textContent = "";
+  el("response").replaceChildren(heading, document.createTextNode(correct ? scene.lesson : hint));
   el("fix").hidden = !solved;
+  answers[index] = correct;
+  updateFinalVerdict();
 }
 
 function updatePlay() {
@@ -213,32 +235,6 @@ el("fix").addEventListener("click", () => {
   el("road").setAttribute("aria-label", fixing ? scenes[index].fixText : scenes[index].summary);
   updatePlay();
   paint();
-});
-el("share-result").addEventListener("click", async () => {
-  if (!selectedVerdict) return;
-  const url = new URL(location.href);
-  url.hash = "quiz";
-  const text = `I am ${selectedVerdict.title}. ${selectedVerdict.joke} Find out what kind of driver you are:`;
-  if (navigator.share) {
-    try {
-      await navigator.share({ title: "Move Over, Please.", text, url: url.href });
-      return;
-    } catch (error) {
-      if (error.name === "AbortError") return;
-    }
-  }
-  const message = `${text} ${url.href}`;
-  try {
-    await navigator.clipboard.writeText(message);
-    el("share-status").textContent = "Verdict and link copied.";
-  } catch {
-    const input = document.createElement("textarea");
-    input.className = "share-fallback";
-    input.readOnly = true;
-    input.value = message;
-    el("share-status").replaceChildren(document.createTextNode("Copy your verdict: "), input);
-    input.select();
-  }
 });
 reducedMotion.addEventListener("change", event => {
   if (event.matches) {

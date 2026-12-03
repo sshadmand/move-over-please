@@ -112,9 +112,10 @@ canvas, .pins { position: absolute; width: 100%; height: 100%; inset: 0; }
 .response { font-size: .91rem; line-height: 1.43; }
 .response:not(:empty) { padding-top: 12px; }
 .response strong { display: block; font-weight: 850; }
-.verdict-title { color: var(--orange); font: 800 1.75rem/1 var(--heading); margin-bottom: 5px; }
-.verdict-joke, .verdict-explanation { display: block; }
-.verdict-explanation { margin-top: 8px; }
+.final-result { margin-top: 72px; padding: 30px; background: var(--yellow); border: 2px solid var(--ink); border-radius: 12px; box-shadow: 5px 5px 0 var(--ink); }
+.final-result h2 { font: 800 clamp(2.8rem, 5vw, 4.5rem)/.98 var(--heading); margin: 0 0 10px; }
+.final-result p:not(.case):not(.share-status) { margin: 6px 0; }
+.final-result .share-result { background: var(--paper); }
 .share-result { margin-top: 12px; }
 .share-status { font-size: .85rem; margin: 6px 0 0; }
 .share-status:empty { display: none; }
