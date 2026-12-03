@@ -7,12 +7,12 @@ const colors = {
 const driver = (letter, color, label) => ({ letter, color: colors[color], label });
 const scenes = [
   {
-    title: "The Rolling Roadblock", tab: "Rolling Roadblock", road: "four", answer: "all",
+    title: "The Rolling Roadblock", tab: "Rolling Roadblock", road: "four", answer: "group",
     description: "Four lanes. Four cars at the same speed. A moving wall of nope.",
     summary: "Cars A, B, C, and D are side by side and moving at the same speed. Two cars behind are trying to get past.",
     drivers: [driver("A", "amber", "Yellow car"), driver("B", "teal", "Teal car"), driver("C", "cream", "Cream car"), driver("D", "orange", "Orange car")],
     correct: "Yep, it’s a group project.",
-    hint: "That car is part of the problem. Look across all four lanes.",
+    hint: "That driver is part of the roadblock. Who else is pacing the car on the far right?",
     lesson: "Leave room to pass. When you’re done passing, move right when there’s a safe gap.",
     fixText: "The drivers stagger their positions and clear the left lanes so approaching traffic can pass."
   },
@@ -120,19 +120,19 @@ function showScene(next, scrollToScene = false) {
     return pin;
   });
   const options = [...scene.drivers];
-  if (index === 0) options.push({ letter: "all", label: "All four drivers", color: "#ffcf4f" });
+  if (index === 0) options.push({ letter: "group", label: "The three drivers on the left", color: "#ffcf4f" });
   choiceButtons = options.map(option => {
     const choice = document.createElement("button");
     choice.type = "button";
-    choice.className = option.letter === "all" ? "choice all" : "choice";
+    choice.className = option.letter === "group" ? "choice all" : "choice";
     choice.dataset.driver = option.letter;
     choice.setAttribute("aria-pressed", "false");
     const letter = document.createElement("span");
     letter.className = "letter";
-    letter.textContent = option.letter === "all" ? "✦" : option.letter;
+    letter.textContent = option.letter === "group" ? "✦" : option.letter;
     letter.setAttribute("aria-hidden", "true");
     letter.style.setProperty("--car", option.color);
-    const label = option.letter === "all" ? option.label : `Car ${option.letter} · ${option.label}`;
+    const label = option.letter === "group" ? option.label : `Car ${option.letter} · ${option.label}`;
     choice.setAttribute("aria-label", label);
     choice.append(letter, document.createTextNode(option.label));
     choice.addEventListener("click", () => choose(option.letter));
@@ -160,11 +160,14 @@ function choose(letter) {
     button.classList.toggle("selected", selected);
   });
   pinButtons.forEach((pin, i) => {
-    pin.classList.toggle("active", letter === "all" || letter === scene.drivers[i].letter);
+    pin.classList.toggle("active", (letter === "group" && i < 3) || letter === scene.drivers[i].letter);
   });
   const heading = document.createElement("strong");
   heading.textContent = correct ? scene.correct : "Look again.";
-  el("response").replaceChildren(heading, document.createTextNode(correct ? scene.lesson : scene.hint));
+  const hint = index === 0 && letter === "D"
+    ? "The orange car is already keeping right. Look at the three cars alongside it."
+    : scene.hint;
+  el("response").replaceChildren(heading, document.createTextNode(correct ? scene.lesson : hint));
   el("fix").hidden = !solved;
   el("next").hidden = !solved;
 }
