@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fff8ea">
+  <meta name="description" content="A petty little field guide to highway etiquette. Watch the traffic, spot the jerk, and learn what to do instead.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Move Over, Please.">
+  <meta property="og:description" content="Four lanes. Four cars. A moving wall of nope. Play the highway etiquette quiz.">
+  <title>Move Over, Please. — A Highway Etiquette Quiz</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="brand" href="#" aria-label="Move Over, Please. Home"><span class="brand-mark" aria-hidden="true"><i></i></span> MOVE OVER<span>.</span></a>
+      <nav aria-label="Main navigation"><a href="#quiz">The Quiz</a><a href="#rules">Road Rules</a></nav>
+      <button class="button share-button" type="button"><span class="share-icon" aria-hidden="true"></span> Share this</button>
+    </div>
+  </header>
+  <main>
+    <section class="wrap hero" aria-labelledby="title">
+      <div>
+        <p class="eyebrow"><span class="mini-stripes" aria-hidden="true"></span> THE HIGHWAY ETIQUETTE QUIZ</p>
+        <h1 id="title">MOVE OVER,<br><em>PLEASE.</em></h1>
+        <p class="intro">A petty little field guide to the highway habits that make us all lose our damn minds.</p>
+      </div>
+      <div class="sign-art" aria-hidden="true">
+        <span class="spark spark-one">✦</span><span class="spark spark-two">✧</span>
+        <span class="orbit"></span>
+        <div class="sign"><div class="sign-face"><span class="sign-line"></span><span class="sign-lane"></span></div></div>
+        <span class="sign-label">KEEP RIGHT. PASS LEFT.</span>
+      </div>
+    </section>
+    <section id="quiz" class="wrap game" aria-labelledby="scene-title">
+      <div class="game-top">
+        <p><span class="active-light" aria-hidden="true"></span> <span id="mode-label">TRAFFIC SIMULATOR</span></p>
+        <div class="steps"><span id="progress">01 / 04</span><span id="progress-bars" aria-hidden="true"></span></div>
+      </div>
+      <div class="game-body">
+        <div class="simulation">
+          <div id="road" class="road">
+            <canvas id="traffic" aria-hidden="true"></canvas>
+            <div id="pins" class="pins" aria-hidden="true"></div>
+            <span id="angle" class="road-tag">TOP VIEW</span>
+            <span id="direction" class="road-tag direction">TRAFFIC →</span>
+          </div>
+          <div class="sim-controls">
+            <button id="play" type="button"><span class="play-icon" aria-hidden="true"></span><span id="play-label">Pause</span></button>
+            <button id="replay" type="button"><span class="replay-icon" aria-hidden="true">↻</span> Replay</button>
+            <button id="fix" type="button" hidden>Watch the fix</button>
+          </div>
+        </div>
+        <div class="prompt">
+          <p class="case" id="case"></p>
+          <h2 id="scene-title"></h2>
+          <p id="description" class="description"></p>
+          <h3>Who’s screwing it up?</h3>
+          <div class="choices" id="choices" role="group" aria-label="Choose the driver"></div>
+          <div class="response" id="response" aria-live="polite"></div>
+          <button class="button next" id="next" type="button" hidden>Next scenario</button>
+        </div>
+      </div>
+      <div class="scene-tabs" id="scene-tabs" role="group" aria-label="Jump to a scenario"></div>
+    </section>
+    <section id="rules" class="wrap rules" aria-labelledby="rule-title">
+      <p class="eyebrow"><span class="mini-stripes" aria-hidden="true"></span> THE CHEAT SHEET</p>
+      <h2 id="rule-title">Four ways to suck less at driving.</h2>
+      <div class="rule-grid">
+        <article><span aria-hidden="true">⇥</span><h3>Keep right. Pass left.</h3><p>If you’re done passing, move right when it’s safe. The left lane is a passing lane, not a long-term rental.</p></article>
+        <article><span aria-hidden="true">⋈</span><h3>Take turns at the merge.</h3><p>In slow traffic at a lane closure, use both lanes to the merge point. Then alternate, one car at a time.</p></article>
+        <article><span aria-hidden="true">↔</span><h3>Leave a damn gap.</h3><p>Give the driver ahead several seconds of space. Leave even more when visibility or grip gets worse.</p></article>
+        <article><span aria-hidden="true">⌁</span><h3>Match speed on the ramp.</h3><p>Use the on-ramp to get close to traffic speed when conditions allow. Signal, yield, and merge into a safe gap.</p></article>
+      </div>
+      <p class="note">Based on right-hand traffic. Follow local laws, signs, and road conditions.</p>
+    </section>
+    <section class="share-band">
+      <div class="wrap share-inner"><h2>Know someone who needs this?</h2><button class="button share-button" type="button"><span class="share-icon" aria-hidden="true"></span> Share this page</button></div>
+    </section>
+  </main>
+  <footer class="wrap site-footer"><a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><i></i></span> MOVE OVER<span>.</span></a><p>Less honking. More moving.</p></footer>
+  <dialog id="share-dialog">
+    <form method="dialog"><button class="dialog-close" aria-label="Close share dialog">×</button></form>
+    <h2>Share the quiz</h2>
+    <label for="share-url">Page link</label>
+    <div class="share-field"><input id="share-url" readonly><button type="button" id="copy" class="button">Copy link</button></div>
+    <p id="copy-status" role="status"></p>
+  </dialog>
+</body>
+</html>
