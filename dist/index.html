@@ -9,8 +9,8 @@
   <meta property="og:title" content="Move Over, Please.">
   <meta property="og:description" content="Four lanes. Four cars. A moving wall of nope. Play the highway etiquette quiz.">
   <title>Move Over, Please. — A Highway Etiquette Quiz</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js?v=2" defer></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -36,7 +36,12 @@
     </section>
     <div id="quiz" class="wrap games" aria-label="Traffic scenarios">
       <template id="game-template">
-    <section class="game" aria-labelledby="scene-title">
+    <section class="scenario" aria-labelledby="scene-title">
+      <header class="scenario-heading">
+        <p class="case" id="case"></p>
+        <h2 id="scene-title"></h2>
+      </header>
+      <div class="game">
       <div class="game-top">
         <p><span class="active-light" aria-hidden="true"></span> <span id="mode-label">TRAFFIC SIMULATOR</span></p>
         <span id="progress"></span>
@@ -56,13 +61,12 @@
           </div>
         </div>
         <div class="prompt">
-          <p class="case" id="case"></p>
-          <h2 id="scene-title"></h2>
           <p id="description" class="description"></p>
           <h3>I shall never be</h3>
           <div class="choices" id="choices" role="group" aria-label="Choose the driver"></div>
           <div class="response" id="response" aria-live="polite"></div>
         </div>
+      </div>
       </div>
     </section>
       </template>

@@ -524,7 +524,7 @@ requestAnimationFrame(animate);
 const template = document.getElementById("game-template");
 scenes.forEach((scene, index) => {
   const fragment = template.content.cloneNode(true);
-  const root = fragment.querySelector(".game");
+  const root = fragment.querySelector(".scenario");
   root.querySelectorAll("[id]").forEach(element => {
     element.dataset.id = element.id;
     element.id = `${element.id}-${index + 1}`;
