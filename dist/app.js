@@ -18,44 +18,54 @@ const scenes = [
   },
   {
     title: "The Zipper Merge Meltdown", tab: "Zipper Merge", road: "closure", answer: "A",
-    description: "The right lane is ending in slow traffic. One driver straddles both lanes to play traffic cop.",
+    description: "An accident has closed the right lane. In slow traffic, one driver blocks both lanes before the merge.",
     summary: "Yellow car A straddles the lanes before the merge point. Teal car B and orange car C remain in their own lanes.",
     drivers: [driver("A", "amber", "Yellow car"), driver("B", "teal", "Teal car"), driver("C", "orange", "Orange car")],
     correct: "Bingo. The self-appointed lane sheriff.",
     hint: "That driver is using their lane. Look for the car blocking both.",
-    lesson: "In slow traffic at a lane closure, use both lanes to the merge point and take turns there.",
-    fixText: "Both lanes stay open until the taper. The drivers alternate through the merge point."
-  },
-  {
-    title: "The Bumper Inspector", tab: "Tailgating", road: "two", answer: "B",
-    description: "One driver is so close you can practically read their dental records.",
-    summary: "Yellow car A is leading in the left lane. Teal car B follows almost against its bumper. Orange car C travels in the right lane.",
-    drivers: [driver("A", "amber", "Yellow car"), driver("B", "teal", "Teal car"), driver("C", "orange", "Orange car")],
-    correct: "Correct. That’s a bumper, not a docking station.",
-    hint: "Look in the left lane for the driver leaving almost zero room to brake.",
-    lesson: "Leave several seconds of space behind the car ahead. Add more in rain, fog, or poor grip.",
-    fixText: "The teal car falls back, leaving a much bigger following gap."
-  },
-  {
-    title: "The On-Ramp Surprise", tab: "On-Ramp Merge", road: "ramp", answer: "C",
-    description: "One driver crawls down the ramp and cuts into highway traffic before a gap opens.",
-    summary: "Yellow car A and teal car B are on the highway. Orange car C enters the right lane slowly just ahead of teal car B.",
-    drivers: [driver("A", "amber", "Yellow car"), driver("B", "teal", "Teal car"), driver("C", "orange", "Orange car")],
-    correct: "Yep. Surprise parties belong indoors.",
-    hint: "Watch the orange on-ramp car and what the teal car has to do when it merges.",
-    lesson: "Build speed on the ramp when conditions allow. Signal, yield, and merge into a safe gap.",
-    fixText: "The orange car builds speed on the ramp, then merges behind the teal car with room to spare."
+    lesson: "In slow traffic, use both lanes up to the closure, then let one car from each lane go through in turn.",
+    fixText: "Both lanes move to the merge point, then drivers alternate, one car from each lane at a time."
   }
 ];
 
 const el = id => document.getElementById(id);
+const shareDialog = el("share-dialog");
+const shareUrl = el("share-url");
+document.querySelectorAll(".share-button").forEach(button => {
+  button.addEventListener("click", async () => {
+    const url = new URL(location.href);
+    url.hash = "";
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, text: "Who’s screwing up the highway?", url: url.href });
+        return;
+      } catch (error) {
+        if (error.name === "AbortError") return;
+      }
+    }
+    shareUrl.value = url.href;
+    el("copy-status").textContent = "";
+    shareDialog.showModal();
+  });
+});
+el("copy").addEventListener("click", async () => {
+  shareUrl.select();
+  try {
+    await navigator.clipboard.writeText(shareUrl.value);
+    el("copy-status").textContent = "Link copied.";
+  } catch {
+    el("copy-status").textContent = "The link is selected and ready to copy.";
+  }
+});
+
+function createGame(root, index) {
+const el = id => root.querySelector(`[data-id="${id}"]`);
 const canvas = el("traffic");
 const context = canvas.getContext("2d");
 const surface = document.createElement("canvas");
 const ground = surface.getContext("2d");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const demoLength = 8;
-let index = 0;
 let elapsed = 0;
 let running = !reducedMotion.matches;
 let fixing = false;
@@ -72,18 +82,7 @@ let pinButtons = [];
 let choiceButtons = [];
 let lastFrame;
 
-const tabs = scenes.map((scene, i) => {
-  const tab = document.createElement("button");
-  tab.type = "button";
-  tab.textContent = scene.tab;
-  tab.addEventListener("click", () => showScene(i, true));
-  el("scene-tabs").append(tab);
-  el("progress-bars").append(document.createElement("i"));
-  return tab;
-});
-
-function showScene(next, scrollToScene = false) {
-  index = next;
+function showScene() {
   elapsed = 0;
   fixing = false;
   solved = false;
@@ -98,12 +97,6 @@ function showScene(next, scrollToScene = false) {
   el("scene-title").tabIndex = -1;
   el("fix").hidden = true;
   el("fix").textContent = "Watch the fix";
-  el("next").hidden = true;
-  el("next").textContent = index === scenes.length - 1 ? "See the road rules" : "Next scenario";
-  tabs.forEach((tab, i) => {
-    tab.setAttribute("aria-pressed", i === index);
-    el("progress-bars").children[i].classList.toggle("current", i === index);
-  });
 
   el("pins").replaceChildren();
   el("choices").replaceChildren();
@@ -144,10 +137,6 @@ function showScene(next, scrollToScene = false) {
   el("road").setAttribute("aria-label", scene.summary);
   resizeRoad();
   updatePlay();
-  if (scrollToScene) {
-    el("quiz").scrollIntoView({ block: "start" });
-    el("scene-title").focus({ preventScroll: true });
-  }
 }
 
 function choose(letter) {
@@ -169,7 +158,6 @@ function choose(letter) {
     : scene.hint;
   el("response").replaceChildren(heading, document.createTextNode(correct ? scene.lesson : hint));
   el("fix").hidden = !solved;
-  el("next").hidden = !solved;
 }
 
 function updatePlay() {
@@ -202,47 +190,10 @@ el("fix").addEventListener("click", () => {
   updatePlay();
   paint();
 });
-el("next").addEventListener("click", () => {
-  if (index < scenes.length - 1) showScene(index + 1, true);
-  else {
-    el("rules").scrollIntoView({ block: "start" });
-    el("rule-title").tabIndex = -1;
-    el("rule-title").focus({ preventScroll: true });
-  }
-});
 reducedMotion.addEventListener("change", event => {
   if (event.matches) {
     running = false;
     updatePlay();
-  }
-});
-
-const shareDialog = el("share-dialog");
-const shareUrl = el("share-url");
-document.querySelectorAll(".share-button").forEach(button => {
-  button.addEventListener("click", async () => {
-    const url = new URL(location.href);
-    url.hash = "";
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: document.title, text: "Who’s screwing up the highway?", url: url.href });
-        return;
-      } catch (error) {
-        if (error.name === "AbortError") return;
-      }
-    }
-    shareUrl.value = url.href;
-    el("copy-status").textContent = "";
-    shareDialog.showModal();
-  });
-});
-el("copy").addEventListener("click", async () => {
-  shareUrl.select();
-  try {
-    await navigator.clipboard.writeText(shareUrl.value);
-    el("copy-status").textContent = "Link copied.";
-  } catch {
-    el("copy-status").textContent = "The link is selected and ready to copy.";
   }
 });
 
@@ -554,6 +505,21 @@ function animate(now) {
   requestAnimationFrame(animate);
 }
 
-showScene(0);
+showScene();
 new ResizeObserver(resizeRoad).observe(el("road"));
 requestAnimationFrame(animate);
+
+}
+
+const template = document.getElementById("game-template");
+scenes.forEach((scene, index) => {
+  const fragment = template.content.cloneNode(true);
+  const root = fragment.querySelector(".game");
+  root.querySelectorAll("[id]").forEach(element => {
+    element.dataset.id = element.id;
+    element.id = `${element.id}-${index + 1}`;
+  });
+  root.setAttribute("aria-labelledby", `scene-title-${index + 1}`);
+  document.getElementById("quiz").append(fragment);
+  createGame(root, index);
+});

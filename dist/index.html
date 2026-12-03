@@ -34,10 +34,12 @@
         <span class="sign-label">KEEP RIGHT. PASS LEFT.</span>
       </div>
     </section>
-    <section id="quiz" class="wrap game" aria-labelledby="scene-title">
+    <div id="quiz" class="wrap games" aria-label="Traffic scenarios">
+      <template id="game-template">
+    <section class="game" aria-labelledby="scene-title">
       <div class="game-top">
         <p><span class="active-light" aria-hidden="true"></span> <span id="mode-label">TRAFFIC SIMULATOR</span></p>
-        <div class="steps"><span id="progress">01 / 04</span><span id="progress-bars" aria-hidden="true"></span></div>
+        <span id="progress"></span>
       </div>
       <div class="game-body">
         <div class="simulation">
@@ -60,19 +62,17 @@
           <h3>Who’s screwing it up?</h3>
           <div class="choices" id="choices" role="group" aria-label="Choose the driver"></div>
           <div class="response" id="response" aria-live="polite"></div>
-          <button class="button next" id="next" type="button" hidden>Next scenario</button>
         </div>
       </div>
-      <div class="scene-tabs" id="scene-tabs" role="group" aria-label="Jump to a scenario"></div>
     </section>
+      </template>
+    </div>
     <section id="rules" class="wrap rules" aria-labelledby="rule-title">
       <p class="eyebrow"><span class="mini-stripes" aria-hidden="true"></span> THE CHEAT SHEET</p>
-      <h2 id="rule-title">Four ways to suck less at driving.</h2>
+      <h2 id="rule-title">Two ways to suck less at driving.</h2>
       <div class="rule-grid">
         <article><span aria-hidden="true">⇥</span><h3>Keep right. Pass left.</h3><p>If you’re done passing, move right when it’s safe. The left lane is a passing lane, not a long-term rental.</p></article>
-        <article><span aria-hidden="true">⋈</span><h3>Take turns at the merge.</h3><p>In slow traffic at a lane closure, use both lanes to the merge point. Then alternate, one car at a time.</p></article>
-        <article><span aria-hidden="true">↔</span><h3>Leave a damn gap.</h3><p>Give the driver ahead several seconds of space. Leave even more when visibility or grip gets worse.</p></article>
-        <article><span aria-hidden="true">⌁</span><h3>Match speed on the ramp.</h3><p>Use the on-ramp to get close to traffic speed when conditions allow. Signal, yield, and merge into a safe gap.</p></article>
+        <article><span aria-hidden="true">⋈</span><h3>Take turns at the merge.</h3><p>When a lane closes and traffic is slow, use both lanes up to the merge point. Then alternate, one car from each lane at a time, like a zipper. Follow signs and let traffic reopen safely beyond the closure.</p></article>
       </div>
       <p class="note">Based on right-hand traffic. Follow local laws, signs, and road conditions.</p>
     </section>
