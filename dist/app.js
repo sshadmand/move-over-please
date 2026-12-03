@@ -365,7 +365,7 @@ function drawMarkings(time) {
   const lanes = index === 0 ? 4 : 2;
   for (let i = 1; i < lanes; i++) {
     const y = roadTop + i * lane;
-    const end = index === 1 ? width * .73 : width;
+    const end = index === 1 ? width * .84 : width;
     stroke(context, [[-15, y], [end, y]], "#e8dfc4cf", 2.3);
   }
   if (index === 3) {
@@ -375,8 +375,8 @@ function drawMarkings(time) {
   context.restore();
 
   if (index === 1) {
-    const first = width * .62;
-    const last = width * .84;
+    const first = width * .73;
+    const last = width * .95;
     context.fillStyle = "#d6a14b2b";
     context.beginPath();
     context.moveTo(first, roadBottom);
@@ -482,26 +482,29 @@ function trafficPositions(time) {
   }
 
   if (index === 1) {
+    const lead = .84;
+    const b = lead - carLength / width * 1.05;
+    const a = b - .01;
     if (!fixing) return {
       drivers: [
-        ride(.58 + wobble, 1),
-        ride(.54 + wobble, 0),
-        ride(.39 + wobble, 1),
-        ride(.38 + wobble, 0),
-        ride(.20 + wobble, 1)
+        ride(a + wobble, 1),
+        ride(b + wobble, 0),
+        ride(a - .18 + wobble, 1),
+        ride(b - .16 + wobble, 0),
+        ride(a - .36 + wobble, 1)
       ],
-      extras: [ride(.68 + wobble, 0)]
+      extras: [ride(lead + wobble, 0)]
     };
     const movement = ease(time, 0, demoLength);
     return {
       drivers: [
-        turn(.58 + movement * .30, 1, 0, 2.4, 5.6),
-        ride(.54 + movement * .19, 0),
-        ride(.39 + movement * .17, 1),
-        ride(.38 + movement * .19, 0),
-        ride(.20 + movement * .17, 1)
+        turn(a + movement * .25, 1, 0, 4.4, 7),
+        ride(b + movement * .02, 0),
+        ride(a - .18 + movement * .08, 1),
+        ride(b - .16 + movement * .02, 0),
+        ride(a - .36 + movement * .08, 1)
       ],
-      extras: [ride(.68 + movement * .35, 0)]
+      extras: [ride(lead + movement * .27, 0)]
     };
   }
 
