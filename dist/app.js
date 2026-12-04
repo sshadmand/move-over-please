@@ -7,14 +7,14 @@ const colors = {
 const driver = (letter, color, label) => ({ letter, color: colors[color], label });
 const scenes = [
   {
-    title: "The Rolling Roadblock", tab: "Rolling Roadblock", road: "four", answer: "group",
+    title: "The Rolling Roadblock", tab: "Rolling Roadblock", road: "four", answer: "A",
     description: "Four lanes. Four cars at the same speed. A moving wall of nope.",
     summary: "Cars A, B, C, and D are side by side and moving at the same speed. Two cars behind are trying to get past.",
     drivers: [driver("A", "amber", "Yellow car"), driver("B", "teal", "Teal car"), driver("C", "cream", "Cream car"), driver("D", "orange", "Orange car")],
-    correct: "Yep, it’s a group project.",
-    hint: "That driver is part of the roadblock. Who else is pacing the car on the far right?",
-    lesson: "Leave room to pass. When you’re done passing, move right when there’s a safe gap.",
-    fixText: "The drivers stagger their positions and clear the left lanes so approaching traffic can pass."
+    correct: "A is holding up the passing lane.",
+    hint: "Look at the car in the far-left passing lane. Who can move right when there is a safe opening?",
+    lesson: "A can move ahead of B, then move right when there is enough room, leaving the passing lane open.",
+    fixText: "A moves ahead of B, then safely changes to the lane on the right, opening the left lane for passing traffic."
   },
   {
     title: "The Zipper Merge Meltdown", tab: "Zipper Merge", road: "closure", answer: "B",
@@ -170,19 +170,18 @@ function showScene() {
     return pin;
   });
   const options = [...scene.drivers];
-  if (index === 0) options.push({ letter: "group", label: "The three drivers on the left", color: "#ffcf4f" });
   choiceButtons = options.map(option => {
     const choice = document.createElement("button");
     choice.type = "button";
-    choice.className = option.letter === "group" ? "choice all" : "choice";
+    choice.className = "choice";
     choice.dataset.driver = option.letter;
     choice.setAttribute("aria-pressed", "false");
     const letter = document.createElement("span");
     letter.className = "letter";
-    letter.textContent = option.letter === "group" ? "✦" : option.letter;
+    letter.textContent = option.letter;
     letter.setAttribute("aria-hidden", "true");
     letter.style.setProperty("--car", option.color);
-    const label = option.letter === "group" ? option.label : `Car ${option.letter} · ${option.label}`;
+    const label = `Car ${option.letter} · ${option.label}`;
     choice.setAttribute("aria-label", label);
     choice.append(letter, document.createTextNode(option.label));
     choice.addEventListener("click", () => choose(option.letter));
@@ -206,13 +205,11 @@ function choose(letter) {
     button.classList.toggle("selected", selected);
   });
   pinButtons.forEach((pin, i) => {
-    pin.classList.toggle("active", (letter === "group" && i < 3) || letter === scene.drivers[i].letter);
+    pin.classList.toggle("active", letter === scene.drivers[i].letter);
   });
   const heading = document.createElement("strong");
   heading.textContent = correct ? scene.correct : "Look again.";
-  const hint = index === 0 && letter === "D"
-    ? "The orange car is already keeping right. Look at the three cars alongside it."
-    : scene.hint;
+  const hint = scene.hint;
   el("response").replaceChildren(heading, document.createTextNode(correct ? scene.lesson : hint));
   el("fix").hidden = !solved;
   answers[index] = correct;
@@ -482,12 +479,12 @@ function trafficPositions(time) {
     };
     return {
       drivers: [
-        turn(slide(0, 7, .55, .94), 0, 1, 3.6, 6.4),
-        turn(slide(0, 6, .55, .71), 1, 2, 2.2, 4.4),
-        turn(slide(0, 5.5, .55, .40), 2, 3, .7, 2.7),
-        ride(slide(0, 6, .55, .84), 3)
+        turn(slide(0, 7, .55, .91), 0, 1, 4, 6.2),
+        ride(.55 + progress * .08, 1),
+        ride(.55 + progress * .08, 2),
+        ride(.55 + progress * .08, 3)
       ],
-      extras: [ride(.25 + progress * .56, 0), ride(.15 + progress * .44, 1), ride(.26 + progress * .26, 2)]
+      extras: [ride(.25 + progress * .54, 0), ride(.15 + progress * .08, 1), ride(.26 + progress * .08, 2)]
     };
   }
 
