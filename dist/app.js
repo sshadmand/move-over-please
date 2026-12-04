@@ -7,6 +7,7 @@ const colors = {
 const driver = (letter, color, label) => ({ letter, color: colors[color], label });
 const scenes = [
   {
+    takeaway: { icon: "⇢", title: "Break the roadblock.", text: "If traffic is lined up across the lanes, make room to pass. Move ahead and change lanes only when there is a safe gap." },
     title: "The Rolling Roadblock", tab: "Rolling Roadblock", road: "four", answer: "A",
     description: "Four lanes. Four cars at the same speed. A moving wall of nope.",
     summary: "Cars A, B, C, and D are side by side and moving at the same speed. Two cars behind are trying to get past.",
@@ -17,6 +18,7 @@ const scenes = [
     fixText: "A moves ahead of B, then safely changes to the lane on the right, opening the left lane for passing traffic."
   },
   {
+    takeaway: { icon: "⋈", title: "Take turns at the merge.", text: "When a lane closes and traffic is slow, use both lanes up to the merge point. Then alternate, one car from each lane at a time, like a zipper. Follow signs and let traffic reopen safely beyond the closure." },
     title: "The Zipper Merge Meltdown", tab: "Zipper Merge", road: "closure", answer: "B",
     description: "The right lane is closing. Car A is trying to merge between B and the lead car, but there isn't much room.",
     summary: "An accident closes the right lane. Yellow car A is edging toward the gap between B and the lead car, with orange car C and blue car E behind. In the continuing left lane, teal car B follows the lead car closely, with cream car D behind B, leaving no room for A.",
@@ -27,6 +29,7 @@ const scenes = [
     fixText: "B leaves a gap behind the lead car. A merges into it, then B follows, one car from each lane in turn."
   },
   {
+    takeaway: { icon: "⇥", title: "Keep right. Pass left.", text: "If you’re done passing, move right when it’s safe. The left lane is a passing lane, not a long-term rental." },
     title: "The Left-Lane Landlord", road: "four", answer: "A",
     description: "One car has settled into the passing lane. A queue builds behind while traffic in every lane to the right passes it.",
     summary: "Yellow car A leads a long queue in the leftmost lane. Cars B, C and D in the three lanes to its right are passing A.",
@@ -39,6 +42,23 @@ const scenes = [
 ];
 
 const el = id => document.getElementById(id);
+const ruleGrid = document.querySelector(".rule-grid");
+ruleGrid.replaceChildren(...scenes.map(scene => {
+  const rule = scene.takeaway ?? { icon: "•", title: scene.title, text: scene.lesson };
+  const article = document.createElement("article");
+  const icon = document.createElement("span");
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = rule.icon;
+  const title = document.createElement("h3");
+  title.textContent = rule.title;
+  const text = document.createElement("p");
+  text.textContent = rule.text;
+  article.append(icon, title, text);
+  return article;
+}));
+const ruleCount = scenes.length;
+const numberWords = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"];
+el("rule-title").textContent = `${numberWords[ruleCount] ?? ruleCount} ${ruleCount === 1 ? "way" : "ways"} to suck less at driving.`;
 const shareDialog = el("share-dialog");
 const shareUrl = el("share-url");
 document.querySelectorAll(".share-button").forEach(button => {

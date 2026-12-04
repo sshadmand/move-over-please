@@ -127,7 +127,7 @@ canvas, .pins { position: absolute; width: 100%; height: 100%; inset: 0; }
 .scene-tabs button:focus-visible { outline-offset: -4px; }
 .rules { padding-block: 66px 54px; }
 .rules h2, .share-band h2, dialog h2 { font: 800 clamp(2.5rem, 4.4vw, 4rem)/.98 var(--heading); margin: 0 0 22px; }
-.rule-grid { display: grid; grid-template-columns: repeat(2,1fr); border-block: 1px solid var(--line); }
+.rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); border-block: 1px solid var(--line); }
 .rule-grid article { padding: 18px 16px; border-inline-start: 1px solid var(--line); }
 .rule-grid article:first-child { border-inline-start: 0; padding-inline-start: 0; }
 .rule-grid article span { color: var(--orange); font-weight: 800; font-size: 1.6rem; line-height: 1; }
@@ -170,9 +170,9 @@ dialog h2 { font-size: 2.5rem; margin-bottom: 12px; }
   .scene-tabs button:nth-child(-n+2) { border-bottom: 1px solid #cdbfa9; }
   .scene-tabs button:nth-child(2) { border-right: 0; }
   .rules { padding-block: 48px 32px; }
-  .rule-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
-  .rule-grid article:nth-child(odd) { border-inline-start: 0; padding-inline-start: 0; }
-  .rule-grid article:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+  .rule-grid { grid-template-columns: 1fr; }
+  .rule-grid article { border-inline-start: 0; padding-inline: 0; }
+  .rule-grid article + article { border-top: 1px solid var(--line); }
   .share-inner { align-items: flex-start; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
