@@ -25,7 +25,16 @@ const scenes = [
     hint: "Look for the driver in the continuing lane following too closely to leave a gap for A.",
     lesson: "At a slow lane closure, drivers in the continuing lane should leave a safe gap so cars can alternate, one from each lane.",
     fixText: "B leaves a gap behind the lead car. A merges into it, then B follows, one car from each lane in turn."
-
+  },
+  {
+    title: "The Left-Lane Landlord", road: "four", answer: "A",
+    description: "One car has settled into the passing lane. A queue builds behind while traffic in every lane to the right passes it.",
+    summary: "Yellow car A leads a long queue in the leftmost lane. Cars B, C and D in the three lanes to its right are passing A.",
+    drivers: [driver("A", "amber", "Yellow car"), driver("B", "teal", "Teal car"), driver("C", "cream", "Cream car"), driver("D", "orange", "Orange car")],
+    correct: "A has taken up permanent residence.",
+    hint: "Look at the front of the line in the leftmost lane. Who is holding up the cars behind?",
+    lesson: "Keep right when you are not passing. Move over when it is safe and let faster traffic pass on the left.",
+    fixText: "A waits for a safe opening, moves right, and the queue can pass on the left."
   }
 ];
 
@@ -68,6 +77,7 @@ function updateFinalVerdict() {
   const verdicts = [
     { title: "a GPS in a Tunnel", joke: "Recalculating your entire personality. The passing lane has filed a missing person report." },
     { title: "a Part-Time Traffic Cop", joke: "You spotted some chaos, but the highway still has a few notes for you." },
+    { title: "a Passing-Lane Apprentice", joke: "You spotted most of the chaos. One road menace still slipped past your mirrors." },
     { title: "an Autobahn Master", joke: "You spotted every road menace. Somewhere, a traffic engineer just shed a proud tear." }
   ];
   selectedVerdict = verdicts[score];
@@ -260,9 +270,9 @@ function resizeRoad() {
   canvas.height = surface.height = Math.round(height * pixelRatio);
   context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   ground.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-  roadTop = height * (index === 0 ? .155 : .22);
-  roadBottom = height * (index === 0 ? .845 : index === 3 ? .62 : .77);
-  lane = (roadBottom - roadTop) / (index === 0 ? 4 : 2);
+  roadTop = height * (scenes[index].road === "four" ? .155 : .22);
+  roadBottom = height * (scenes[index].road === "four" ? .845 : .77);
+  lane = (roadBottom - roadTop) / (scenes[index].road === "four" ? 4 : 2);
   carLength = Math.max(38, Math.min(66, width * .112, lane * 1.23));
   carWidth = carLength * .46;
   drawGround();
@@ -362,7 +372,7 @@ function drawMarkings(time) {
   context.save();
   context.setLineDash([35, 33]);
   context.lineDashOffset = shift;
-  const lanes = index === 0 ? 4 : 2;
+  const lanes = scenes[index].road === "four" ? 4 : 2;
   for (let i = 1; i < lanes; i++) {
     const y = roadTop + i * lane;
     const end = index === 1 ? width * .84 : width;
@@ -509,14 +519,22 @@ function trafficPositions(time) {
     };
   }
 
-  if (index === 2) return {
-    drivers: [
-      ride(.69 + drift, 0),
-      ride(.69 + drift - carLength / width * 1.1 - (fixing ? ease(time, .4, 4.8) * .24 : wobble * .13), 0),
-      ride(.40 + wobble, 1)
-    ],
-    extras: [ride(.17 + drift, 1)]
-  };
+  if (index === 2) {
+    if (!fixing) {
+      const pass = offset => ((time * .10 + offset) % 1.25) - .12;
+      return {
+        drivers: [ride(.61 + wobble, 0), ride(pass(.20), 1), ride(pass(.52), 2), ride(pass(.82), 3)],
+        extras: [ride(.45 + wobble, 0), ride(.29 + wobble, 0), ride(.13 + wobble, 0)]
+      };
+    }
+    return {
+      drivers: [
+        turn(.61 + progress * .20, 0, 1, 2.2, 4.8),
+        ride(.22 + progress * .15, 1), ride(.44 + progress * .30, 2), ride(.66 + progress * .30, 3)
+      ],
+      extras: [ride(.45 + progress * .47, 0), ride(.29 + progress * .47, 0), ride(.13 + progress * .47, 0)]
+    };
+  }
 
   const rampY = (x, entry) => {
     const start = height * .95;
