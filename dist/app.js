@@ -18,8 +18,8 @@ const scenes = [
   },
   {
     title: "The Zipper Merge Meltdown", tab: "Zipper Merge", road: "closure", answer: "B",
-    description: "The right lane is closing. Car A needs to merge, but one driver is glued to the car ahead and won't make room.",
-    summary: "An accident closes the right lane. Yellow car A is at the merge point, with orange car C and blue car E behind. In the continuing left lane, teal car B follows the lead car closely, with cream car D behind B, leaving no room for A.",
+    description: "The right lane is closing. Car A is trying to merge between B and the lead car, but there isn't much room.",
+    summary: "An accident closes the right lane. Yellow car A is edging toward the gap between B and the lead car, with orange car C and blue car E behind. In the continuing left lane, teal car B follows the lead car closely, with cream car D behind B, leaving no room for A.",
     drivers: [driver("A", "amber", "Yellow car"), driver("B", "teal", "Teal car"), driver("C", "orange", "Orange car"), driver("D", "cream", "Cream car"), driver("E", "blue", "Blue car")],
     correct: "That’s B. Leave a little room!",
     hint: "Look for the driver in the continuing lane following too closely to leave a gap for A.",
@@ -484,25 +484,26 @@ function trafficPositions(time) {
   if (index === 1) {
     const lead = .84;
     const b = lead - carLength / width * 1.05;
-    const a = b - .01;
+    const a = (b + lead) / 2;
+    const approach = .86 + .07 * Math.sin(time * 1.3);
     if (!fixing) return {
       drivers: [
-        ride(a + wobble, 1),
+        ride(a + wobble, approach, -.10),
         ride(b + wobble, 0),
-        ride(a - .18 + wobble, 1),
+        ride(b - .19 + wobble, 1),
         ride(b - .16 + wobble, 0),
-        ride(a - .36 + wobble, 1)
+        ride(b - .37 + wobble, 1)
       ],
       extras: [ride(lead + wobble, 0)]
     };
     const movement = ease(time, 0, demoLength);
     return {
       drivers: [
-        turn(a + movement * .25, 1, 0, 4.4, 7),
+        turn(a + movement * .25, .86, 0, 4.4, 7),
         ride(b + movement * .02, 0),
-        ride(a - .18 + movement * .08, 1),
+        ride(b - .19 + movement * .08, 1),
         ride(b - .16 + movement * .02, 0),
-        ride(a - .36 + movement * .08, 1)
+        ride(b - .37 + movement * .08, 1)
       ],
       extras: [ride(lead + movement * .27, 0)]
     };
