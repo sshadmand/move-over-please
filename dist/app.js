@@ -509,13 +509,13 @@ function trafficPositions(time) {
     const movement = ease(time, 0, demoLength);
     return {
       drivers: [
-        turn(a + movement * .25, .86, 0, 4.4, 7),
+        turn(a + movement * .25, .86, 0, 1.1, 3.4),
         ride(b + movement * .02, 0),
         ride(b - .19 + movement * .08, 1),
         ride(b - .16 + movement * .02, 0),
         ride(b - .37 + movement * .08, 1)
       ],
-      extras: [ride(lead + movement * .27, 0)]
+      extras: [ride(lead + movement * .45, 0)]
     };
   }
 
